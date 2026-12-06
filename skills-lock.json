@@ -1,0 +1,89 @@
+{
+  "skills": {
+    "animate": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "computedHash": "c622e29fa956aea703dc4e2b8726d9a017d438beb284a60bc3fdb2540c602102",
+      "skillPath": "skills/animate/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "content-brief": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "6decd6a43d28cc27c3b8577c94bb6d619ff414317b54c7d2b4d0cf06797dede4",
+      "skillPath": "skills/content-brief/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "eeat-audit": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "fff90aa6a2814ac29aa6aa3603058e9076c9c288d1f7bb8f2d25bffa46b89fa0",
+      "skillPath": "skills/eeat-audit/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "expert-interview": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "30e9dd99593c4a44cb2f84d7bcb1880db9d4ba168374c3a181810adb011a8e83",
+      "skillPath": "skills/expert-interview/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "featured-snippet-optimizer": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "22b72bca518c11a513b28e43dbfb6f80eb6493726ef64ddc25c7fac8cb27fab9",
+      "skillPath": "skills/featured-snippet-optimizer/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "improve-content": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "3bf3fb7c8236ccb770d7b59e15c211832357a770e67a82e87a406ffc8a4aaede",
+      "skillPath": "skills/improve-content/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "keyword-deep-dive": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "b01fc2c2d1fd4864ec7210ae1b089c7ff2c67469115d332f6d4fa63f191f317f",
+      "skillPath": "skills/keyword-deep-dive/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "linkbuilding": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "4ca9b9ff9d2a4d67876f841f9bd6606d4a49e493c186abe8b47eeba7cca900cb",
+      "skillPath": "skills/linkbuilding/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "page-audit": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "d5b82c620a36488a43b3647c39437954f28f10f43b9f6f03ece61d286355c352",
+      "skillPath": "skills/page-audit/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "semantic-gap-analysis": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "65207f07db80244be35df7486e664b303bfaf859dd6f218dc93b92a13e8c0030",
+      "skillPath": "skills/semantic-gap-analysis/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "topic-cluster-planning": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "9dc9b2a55feb9c80bc4a8596d8a0db0da0c4887e1fa44020ba8980e0255f2e20",
+      "skillPath": "skills/topic-cluster-planning/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    },
+    "write-content": {
+      "commit": "8c0a06793ef7ae52d5fcaf26f22f80b7ee2c73ac",
+      "computedHash": "4b85a6e217d3c83aa1813034f14d9ff46253fc255383e5515afa04515f304a03",
+      "skillPath": "skills/write-content/SKILL.md",
+      "source": "inhouseseo/superseo-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

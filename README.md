@@ -18,15 +18,15 @@ Diseñador visual de **Composite Resource Definitions (XRD)** de Crossplane.
 
 Soporta Crossplane v2 (`Namespaced` y `Cluster`) y v1 (con claims).
 
-Está en **español e inglés**: usa el idioma de tu navegador y puedes cambiarlo con el botón ES / EN.
+Está en **español** ([xrdform.dev/es/](https://xrdform.dev/es/)) e **inglés** ([xrdform.dev](https://xrdform.dev)). Si tu navegador está en español te lleva a la versión en español, y puedes cambiar con el botón ES / EN.
 
 ## Privacidad
 
-Todo corre en el navegador. Lo que escribes se guarda solo en el `localStorage` de tu navegador; no se envía a ningún servidor. Los detalles están en el aviso de privacidad del sitio ([xrdform.dev/#privacidad](https://xrdform.dev/#privacidad)).
+Todo corre en el navegador. Lo que escribes se guarda solo en el `localStorage` de tu navegador; no se envía a ningún servidor. Los detalles están en el aviso de privacidad del sitio ([xrdform.dev/es/#privacidad](https://xrdform.dev/es/#privacidad)).
 
 ## Desarrollo
 
-Es un único `index.html` estático, sin build. Para probarlo en local:
+Es un sitio estático, sin build: `index.html` (inglés), `es/index.html` (español), `app.css` y `app.js`. Para probarlo en local:
 
 ```bash
 python3 -m http.server 8080

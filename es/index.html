@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generador y validador de XRD de Crossplane | xrdform</title>
+<meta name="description" content="Diseña XRD de Crossplane como formulario, pruébalos como lo haría Kubernetes y copia el YAML. v1 y v2, gratis.">
+<link rel="canonical" href="https://xrdform.dev/es/">
+<link rel="alternate" hreflang="en" href="https://xrdform.dev/">
+<link rel="alternate" hreflang="es" href="https://xrdform.dev/es/">
+<link rel="alternate" hreflang="x-default" href="https://xrdform.dev/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f6f9fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10283a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="xrdform">
+<meta property="og:title" content="Generador y validador de XRD de Crossplane | xrdform">
+<meta property="og:description" content="Diseña XRD de Crossplane como formulario, pruébalos como lo haría Kubernetes y copia el YAML. v1 y v2, gratis.">
+<meta property="og:url" content="https://xrdform.dev/es/">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "xrdform",
+  "alternateName": "Generador y validador de XRD de Crossplane",
+  "url": "https://xrdform.dev/es/",
+  "description": "Diseña XRD de Crossplane como formulario, pruébalos como lo haría Kubernetes y copia el YAML. v1 y v2, gratis.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "inLanguage": "es",
+  "sameAs": [
+    "https://github.com/VesperDev/xrdform"
+  ],
+  "about": {
+    "@type": "Thing",
+    "name": "Crossplane",
+    "sameAs": "https://www.crossplane.io/"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="band top">
+  <nav class="lang" aria-label="Idioma / Language">
+    <a href="/es/" hreflang="es" lang="es" data-lang="es" aria-current="page">ES</a><a href="/" hreflang="en" lang="en" data-lang="en">EN</a>
+  </nav>
+  <div class="ttl">
+    <h1 data-i18n="title">Generador de XRD para Crossplane</h1>
+    <p data-i18n-html="intro">Define los campos del <code>spec</code>, prueba el formulario que llenará quien pida el recurso y copia el XRD listo para Crossplane. También puedes pegar un XRD que ya tengas para revisarlo.</p>
+  </div>
+  <div class="nums">
+    <div><b id="nF">0</b><span data-i18n="nF">campos</span></div>
+    <div><b id="nR">0</b><span data-i18n="nR">obligatorios</span></div>
+    <div id="nEw"><b id="nE">0</b><span data-i18n="nE">errores en el formulario</span></div>
+    <div><b id="nW">0</b><span data-i18n="nW">avisos del XRD</span></div>
+  </div>
+</header>
+
+<main class="band grid">
+  <section>
+    <div class="bar"><h2 data-i18n="definition">Definición</h2>
+      <div class="btns"><button id="undo" disabled data-i18n="undo">Deshacer</button><button id="ex" data-i18n="example">Cargar ejemplo</button><button id="clr" data-i18n="clear">Vaciar</button></div>
+    </div>
+    <div class="panel meta" id="meta">
+      <label class="w3"><span data-i18n="mMode">Versión de Crossplane</span>
+        <select id="m_mode" data-m="mode">
+          <option value="v2n" data-i18n="mV2n">v2, recurso con namespace (sin claims)</option>
+          <option value="v2c" data-i18n="mV2c">v2, recurso de clúster</option>
+          <option value="v1" data-i18n="mV1">v1, con claims</option>
+        </select></label>
+      <label><span data-i18n="mGroup">Grupo</span><input id="m_group" data-m="group" spellcheck="false" placeholder="databases.example.org"></label>
+      <label>Kind<input id="m_kind" data-m="kind" spellcheck="false" placeholder="XAurorasServerless"></label>
+      <label>Plural<input id="m_plural" data-m="plural" spellcheck="false" placeholder="xaurorasserverless"></label>
+      <label><span data-i18n="mVersion">Versión</span><input id="m_version" data-m="version" spellcheck="false" placeholder="v1alpha1"></label>
+      <label class="v1o"><span data-i18n="mClaimKind">Kind del claim</span><input id="m_claimKind" data-m="claimKind" spellcheck="false" placeholder="AurorasServerless"></label>
+      <label class="v1o"><span data-i18n="mClaimPlural">Plural del claim</span><input id="m_claimPlural" data-m="claimPlural" spellcheck="false" placeholder="aurorasserverless"></label>
+      <div class="name"><span data-i18n="xname">metadata.name del XRD:</span> <code id="xname"></code></div>
+    </div>
+
+    <div class="bar"><h2 data-i18n="specFields">Campos del spec</h2></div>
+    <div id="fields"></div>
+    <div class="addrow"><button class="add" id="addF" data-i18n="addField">+ Agregar campo</button><button id="bulkT" aria-expanded="false" data-i18n="bulkToggle">Agregar varios a la vez</button></div>
+    <div class="panel bulk" id="bulk" hidden>
+      <p data-i18n-html="bulkHelp">Una línea por campo: <code>ruta: tipo</code>. Agrega <code>!</code> para obligatorio, <code>[]</code> para lista y <code>= a|b|c</code> para valores permitidos. Usa puntos para anidar objetos.</p>
+      <textarea id="bulkIn" spellcheck="false" aria-label="Campos en texto" data-i18n-aria="bulkAria" placeholder="region: string! = us-east-1|us-west-2&#10;instanceClass: string = db.t3.micro|db.r6g.large&#10;storageGB: integer!&#10;backup.enabled: boolean&#10;backup.retentionDays: integer&#10;allowedCidrs: string[]"></textarea>
+      <div class="btns"><button class="pri" id="bulkGo" data-i18n="bulkGo">Agregar estos campos</button></div>
+      <div id="bulkMsg"></div>
+    </div>
+    <ul id="lint"></ul>
+  </section>
+
+  <section class="out">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="form" aria-selected="true" data-i18n="tabForm">Formulario</button>
+      <button role="tab" data-t="xrd" aria-selected="false">XRD</button>
+      <button role="tab" data-t="claim" aria-selected="false" data-i18n="tabClaim">Recurso generado</button>
+      <button role="tab" data-t="imp" aria-selected="false" data-i18n="tabImp">Importar XRD</button>
+    </div>
+    <div class="pane" id="p_form" role="tabpanel">
+      <form class="form" id="form" novalidate>
+        <div class="form" id="ff"></div>
+        <div class="status" id="status"></div>
+      </form>
+    </div>
+    <div class="pane" id="p_xrd" role="tabpanel" hidden>
+      <div class="ph"><p id="xrdFile">CompositeResourceDefinition</p><button data-copy="xrdPre" data-i18n="copy">Copiar YAML</button></div>
+      <pre id="xrdPre"></pre>
+    </div>
+    <div class="pane" id="p_claim" role="tabpanel" hidden>
+      <div class="ph"><p id="claimHint"></p><button data-copy="claimPre" data-i18n="copy">Copiar YAML</button></div>
+      <pre id="claimPre"></pre>
+    </div>
+    <div class="pane" id="p_imp" role="tabpanel" hidden>
+      <div class="ph"><p data-i18n="impHint">Pega un XRD (v1 o v2). Reemplaza los campos actuales; puedes deshacer.</p></div>
+      <textarea id="impIn" spellcheck="false" aria-label="YAML del XRD" data-i18n-aria="impAria" placeholder="apiVersion: apiextensions.crossplane.io/v2&#10;kind: CompositeResourceDefinition&#10;..."></textarea>
+      <div class="btns" style="margin-top:10px"><button class="pri" id="impGo" data-i18n="impGo">Cargar XRD</button></div>
+      <div id="impMsg"></div>
+      <p class="small" data-i18n="impNote">Se leen type, description, default, enum, required, minimum, maximum, minLength, maxLength, pattern, minItems, maxItems e items. Otras reglas (por ejemplo x-kubernetes-validations) se avisan y no se conservan.</p>
+    </div>
+  </section>
+</main>
+<footer class="band foot">
+  <a href="https://github.com/VesperDev/xrdform" rel="noopener" data-i18n="srcLink">Código en GitHub</a>
+  <a href="https://docs.crossplane.io/latest/composition/composite-resource-definitions/" rel="noopener" data-i18n="docsLink">Documentación de XRD en Crossplane</a>
+  <span data-i18n="updated">Actualizado el 6 de diciembre de 2026</span>
+  <button type="button" class="linkb" id="privT" data-i18n="privLink">Aviso de privacidad</button>
+</footer>
+<dialog id="priv" aria-labelledby="privH">
+  <div class="dlg"><div id="privBody" data-i18n-html="privBody"></div>
+    <form method="dialog"><button class="pri" data-i18n="privClose">Cerrar</button></form>
+  </div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
