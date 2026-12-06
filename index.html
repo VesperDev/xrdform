@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diseñador de XRD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for platform engineers, precise and calm
+   IDEA an engineering datasheet: a spec sheet whose rows become a Kubernetes API
+   PICTURE the live result: the rendered form and its YAML, changing as fields are edited
+   COLOUR white ground, ink, cobalt #1240e0 title strip, pale #eef2ff zones, red for errors
+   TYPE Space Grotesk 600 + Inter, JetBrains Mono for YAML
+   LAYOUT laptop: editor left, sticky tabbed result right; phone: strip, editor, result */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0f1e,#e6e9f5);--mut:light-dark(#555c73,#a0a7c0);--zone:light-dark(#eef2ff,#121831);--line:light-dark(#cdd5f0,#27325a);--co:light-dark(#1240e0,#7d97ff);--err:light-dark(#c4123a,#ff7d93);--ok:light-dark(#0b7a43,#5fd89a);--field:light-dark(#fff,#0d1226)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;margin:0}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.strip{background:#1240e0;color:#fff;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+.strip h1{font-size:clamp(32px,4vw,46px);line-height:1.05}
+.strip p{margin:10px 0 0;max-width:62ch;color:#dfe6ff}
+.strip code{background:rgba(255,255,255,.14);padding:1px 5px;border-radius:3px;font-size:.9em}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid rgba(255,255,255,.5)}
+.nums div{padding:10px 10px 0 0}
+.nums b{display:block;font:600 clamp(28px,3vw,40px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.nums span{font-size:13px;color:#dfe6ff;line-height:1.3;display:block;margin-top:4px}
+.nums .bad b{color:#ffd1d9}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start;max-width:1400px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.bar h2{font-size:22px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--co)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--co);outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--co);color:light-dark(#fff,#0a0d18);border-color:var(--co)}
+button.add{border-style:dashed;color:var(--co);background:transparent}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px;width:100%}
+textarea{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;line-height:1.5;min-height:200px;resize:vertical}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--err)}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:14px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.meta .w3{grid-column:1/-1}
+.meta .name{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.meta .name code{color:var(--ink);overflow-wrap:anywhere}
+.f{border-left:3px solid var(--line);padding:8px 0 8px 10px;margin-bottom:6px}
+.f.obj{border-left-color:var(--co)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .nm{flex:1 1 160px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
+.row select{width:auto;flex:0 0 auto}
+.chk{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;white-space:nowrap;min-height:42px}
+.chk input{width:18px;height:18px;min-height:0;margin:0}
+.acts{display:flex;gap:4px;margin-left:auto}
+.acts button{min-width:40px;padding:0 10px}
+.acts button.on{background:var(--zone);border-color:var(--co);color:var(--co)}
+.det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 4px;padding:12px;background:var(--zone);border-radius:6px}
+.det .w2{grid-column:1/-1}
+.kids{margin:8px 0 0 6px}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bulk{display:grid;gap:10px;margin-bottom:12px}
+.bulk p{margin:0;font-size:14px;color:var(--mut)}
+#bulkMsg{font-size:14px}
+#lint{margin:16px 0 0;padding:0;list-style:none;font-size:14px}
+#lint li{padding:8px 10px;border-left:3px solid #e8a400;background:var(--zone);margin-bottom:4px}
+#lint li.okk{border-left-color:var(--ok)}
+.out{position:sticky;top:12px;max-height:calc(100svh - 24px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tabs{display:flex;background:var(--zone);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:0;background:transparent;min-height:48px;padding:0 18px;color:var(--mut);border-bottom:3px solid transparent;flex:none}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--co);font-weight:600}
+.pane{padding:16px;overflow:auto;flex:1}
+.pane[hidden]{display:none}
+.ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ph p{margin:0;font-size:14px;color:var(--mut)}
+pre{margin:0;padding:14px;background:var(--zone);border-radius:6px;font-size:13.5px;line-height:1.55;overflow-x:auto}
+.k{color:var(--co)}
+.form{display:grid;gap:14px}
+.fi{display:grid;gap:4px}
+.fl{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--ink);font-size:14px;font-weight:600}
+.req{color:var(--err);margin-left:2px}
+.hint{font-size:13px;color:var(--mut)}
+.err{font-size:13px;color:var(--err)}
+.err:empty{display:none}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 14px 14px;margin:0;display:grid;gap:12px}
+legend{padding:0 6px;display:grid}
+.item{border-left:3px solid var(--co);padding-left:12px;display:grid;gap:10px}
+.ih{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut)}
+.cm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.status{padding:10px 12px;border-radius:6px;font-size:14px;font-weight:500;background:var(--zone);border-left:3px solid var(--ok)}
+.status.bad{border-left-color:var(--err)}
+#impMsg{font-size:14px;margin-top:10px}
+.small{font-size:13px;color:var(--mut);margin:14px 0 0}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.out{position:static;max-height:none}.strip{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.meta,.det,.cm{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.acts{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="band strip">
+  <div>
+    <h1>Diseñador de XRD</h1>
+    <p>Define los campos del <code>spec</code>, prueba el formulario que llenará quien pida el recurso y copia el XRD listo para Crossplane. También puedes pegar un XRD que ya tengas para revisarlo.</p>
+  </div>
+  <div class="nums">
+    <div><b id="nF">0</b><span>campos</span></div>
+    <div><b id="nR">0</b><span>obligatorios</span></div>
+    <div id="nEw"><b id="nE">0</b><span>errores en el formulario</span></div>
+    <div><b id="nW">0</b><span>avisos del XRD</span></div>
+  </div>
+</header>
+
+<main class="band grid">
+  <section>
+    <div class="bar"><h2>Definición</h2>
+      <div class="btns"><button id="undo" disabled>Deshacer</button><button id="ex">Cargar ejemplo</button><button id="clr">Vaciar</button></div>
+    </div>
+    <div class="panel meta" id="meta">
+      <label class="w3">Versión de Crossplane
+        <select id="m_mode" data-m="mode">
+          <option value="v2n">v2, recurso con namespace (sin claims)</option>
+          <option value="v2c">v2, recurso de clúster</option>
+          <option value="v1">v1, con claims</option>
+        </select></label>
+      <label>Grupo<input id="m_group" data-m="group" spellcheck="false"></label>
+      <label>Kind<input id="m_kind" data-m="kind" spellcheck="false"></label>
+      <label>Plural<input id="m_plural" data-m="plural" spellcheck="false"></label>
+      <label>Versión<input id="m_version" data-m="version" spellcheck="false"></label>
+      <label class="v1o">Kind del claim<input id="m_claimKind" data-m="claimKind" spellcheck="false"></label>
+      <label class="v1o">Plural del claim<input id="m_claimPlural" data-m="claimPlural" spellcheck="false"></label>
+      <div class="name">metadata.name del XRD: <code id="xname"></code></div>
+    </div>
+
+    <div class="bar"><h2>Campos del spec</h2></div>
+    <div id="fields"></div>
+    <div class="addrow"><button class="add" id="addF">+ Agregar campo</button><button id="bulkT" aria-expanded="false">Agregar varios a la vez</button></div>
+    <div class="panel bulk" id="bulk" hidden>
+      <p>Una línea por campo: <code>ruta: tipo</code>. Agrega <code>!</code> para obligatorio, <code>[]</code> para lista y <code>= a|b|c</code> para valores permitidos. Usa puntos para anidar objetos.</p>
+      <textarea id="bulkIn" spellcheck="false" aria-label="Campos en texto">region: string! = us-east-1|us-west-2
+instanceClass: string = db.t3.micro|db.r6g.large
+storageGB: integer!
+backup.enabled: boolean
+backup.retentionDays: integer
+allowedCidrs: string[]</textarea>
+      <div class="btns"><button class="pri" id="bulkGo">Agregar estos campos</button></div>
+      <div id="bulkMsg"></div>
+    </div>
+    <ul id="lint"></ul>
+  </section>
+
+  <section class="out">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="form" aria-selected="true">Formulario</button>
+      <button role="tab" data-t="xrd" aria-selected="false">XRD</button>
+      <button role="tab" data-t="claim" aria-selected="false">Recurso generado</button>
+      <button role="tab" data-t="imp" aria-selected="false">Importar XRD</button>
+    </div>
+    <div class="pane" id="p_form" role="tabpanel">
+      <div class="ph"><p>Así lo verá quien pida el recurso. Se valida con las reglas del XRD.</p></div>
+      <form class="form" id="form" novalidate>
+        <div class="cm" id="cm"></div>
+        <div class="form" id="ff"></div>
+        <div class="status" id="status"></div>
+      </form>
+    </div>
+    <div class="pane" id="p_xrd" role="tabpanel" hidden>
+      <div class="ph"><p id="xrdFile">CompositeResourceDefinition</p><button data-copy="xrdPre">Copiar YAML</button></div>
+      <pre id="xrdPre"></pre>
+    </div>
+    <div class="pane" id="p_claim" role="tabpanel" hidden>
+      <div class="ph"><p id="claimHint"></p><button data-copy="claimPre">Copiar YAML</button></div>
+      <pre id="claimPre"></pre>
+    </div>
+    <div class="pane" id="p_imp" role="tabpanel" hidden>
+      <div class="ph"><p>Pega un XRD (v1 o v2). Reemplaza los campos actuales; puedes deshacer.</p></div>
+      <textarea id="impIn" spellcheck="false" aria-label="YAML del XRD" placeholder="apiVersion: apiextensions.crossplane.io/v2&#10;kind: CompositeResourceDefinition&#10;..."></textarea>
+      <div class="btns" style="margin-top:10px"><button class="pri" id="impGo">Cargar XRD</button></div>
+      <div id="impMsg"></div>
+      <p class="small">Se leen type, description, default, enum, required, minimum, maximum, minLength, maxLength, pattern, minItems, maxItems e items. Otras reglas (por ejemplo x-kubernetes-validations) se avisan y no se conservan.</p>
+    </div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='xrd-designer-v1',BAD=Symbol('bad');
+const TYPES=['string','integer','number','boolean','object','array'],ITYPES=['string','integer','number','boolean','object'];
+let uid=1;
+const nf=(o={})=>({id:uid++,name:'',type:'string',required:false,description:'',def:'',enumv:'',min:'',max:'',pattern:'',itemType:'string',open:false,children:[],...o});
+const sample=()=>({
+  meta:{mode:'v2n',group:'databases.example.org',kind:'XAurorasServerless',plural:'xaurorasserverless',version:'v1alpha1',claimKind:'AurorasServerless',claimPlural:'aurorasserverless'},
+  fields:[
+    nf({name:'name',required:true,description:'Nombre del clúster Aurora',pattern:'^[a-z][a-z0-9-]{2,40}$'}),
+    nf({name:'numberReplicas',type:'integer',required:true,min:'1',max:'10',description:'Réplicas de lectura'}),
+    nf({name:'engine',enumv:'aurora-postgresql, aurora-mysql',def:'aurora-postgresql'}),
+    nf({name:'deletionProtection',type:'boolean',def:'true'}),
+    nf({name:'network',type:'object',required:true,children:[nf({name:'vpcId',required:true}),nf({name:'subnetIds',type:'array',min:'2',description:'Al menos dos subredes en zonas distintas'})]}),
+    nf({name:'tags',type:'array',itemType:'object',children:[nf({name:'key',required:true}),nf({name:'value'})]})
+  ],
+  values:{name:'orders-db',numberReplicas:'12',network:{vpcId:'vpc-0a12b34c',subnetIds:'subnet-01'},tags:[{key:'team',value:'payments'}]},
+  cm:{name:'orders-db',namespace:'equipo-a'}
+});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.meta||!Array.isArray(S.fields))S=sample();
+const maxId=l=>l.reduce((m,f)=>Math.max(m,f.id,maxId(f.children||[])),0);
+uid=maxId(S.fields)+1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const hist=[];
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();$('#undo').disabled=false};
+const walk=(l,fn)=>{for(const f of l){fn(f,l);walk(f.children,fn)}};
+const find=id=>{let r;walk(S.fields,(f,l)=>{if(f.id==id)r={f,l}});return r};
+const hasKids=f=>f.type==='object'||(f.type==='array'&&f.itemType==='object');
+const prim=(t,s)=>{s=String(s).trim();
+  if(t==='integer')return /^-?\d+$/.test(s)?parseInt(s,10):BAD;
+  if(t==='number')return s!==''&&isFinite(+s)?+s:BAD;
+  if(t==='boolean')return s==='true'?true:s==='false'?false:BAD;
+  return s};
+const enumList=f=>f.enumv.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const v=prim(f.type,s);return v===BAD?s:v});
+const opt=(a,v)=>a.map(t=>`<option ${t===v?'selected':''}>${t}</option>`).join('');
+
+/* ---------- editor ---------- */
+function fieldHTML(f){
+  const isNum=f.type==='integer'||f.type==='number',isStr=f.type==='string',isArr=f.type==='array',kids=hasKids(f);
+  let det='';
+  if(f.open){
+    const mn=isNum?'Mínimo':isStr?'Largo mínimo':'Mínimo de elementos',mx=isNum?'Máximo':isStr?'Largo máximo':'Máximo de elementos';
+    det=`<div class="det">
+      <label class="w2">Descripción<input data-k="description" value="${esc(f.description)}"></label>
+      ${!kids&&!isArr?`<label>Valor por defecto<input data-k="def" value="${esc(f.def)}" spellcheck="false"></label>`:''}
+      ${isStr||isNum?`<label>Valores permitidos (enum, con comas)<input data-k="enumv" value="${esc(f.enumv)}" spellcheck="false"></label>`:''}
+      ${isNum||isStr||isArr?`<label>${mn}<input data-k="min" inputmode="numeric" value="${esc(f.min)}"></label><label>${mx}<input data-k="max" inputmode="numeric" value="${esc(f.max)}"></label>`:''}
+      ${isStr?`<label class="w2">Patrón (regex)<input data-k="pattern" value="${esc(f.pattern)}" spellcheck="false" class="mono"></label>`:''}
+    </div>`;
+  }
+  return `<div class="f${kids?' obj':''}" data-id="${f.id}">
+    <div class="row">
+      <input class="nm" data-k="name" value="${esc(f.name)}" placeholder="nombreDelCampo" aria-label="Nombre del campo" spellcheck="false">
+      <select data-k="type" aria-label="Tipo">${opt(TYPES,f.type)}</select>
+      ${isArr?`<select data-k="itemType" aria-label="Tipo de cada elemento">${ITYPES.map(t=>`<option value="${t}" ${t===f.itemType?'selected':''}>de ${t}</option>`).join('')}</select>`:''}
+      <label class="chk"><input type="checkbox" data-k="required" ${f.required?'checked':''}>Obligatorio</label>
+      <span class="acts"><button data-a="open" class="${f.open?'on':''}" aria-expanded="${f.open}">Reglas</button><button data-a="up" aria-label="Subir">↑</button><button data-a="down" aria-label="Bajar">↓</button><button data-a="del" aria-label="Eliminar">✕</button></span>
+    </div>
+    ${det}
+    ${kids?`<div class="kids">${f.children.map(fieldHTML).join('')}<button class="add" data-a="addc">+ Campo dentro de ${esc(f.name||'este objeto')}${isArr?'[]':''}</button></div>`:''}
+  </div>`;
+}
+function renderEditor(){
+  $('#fields').innerHTML=S.fields.length?S.fields.map(fieldHTML).join(''):'<p class="hint">Todavía no hay campos. Agrega uno, pega varios en texto o importa un XRD.</p>';
+  renderForm();renderOut();
+}
+function renderMeta(){
+  for(const k of Object.keys(S.meta)){const el=$('#m_'+k);if(el)el.value=S.meta[k]}
+  document.querySelectorAll('.v1o').forEach(el=>el.hidden=S.meta.mode!=='v1');
+}
+const fe=$('#fields');
+let focusSnap=false;
+fe.addEventListener('focusin',e=>{if(e.target.matches('input[type=text],input:not([type])')&&!focusSnap){snap();focusSnap=true}});
+fe.addEventListener('focusout',()=>{focusSnap=false});
+fe.addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k||e.target.type==='checkbox'||e.target.tagName==='SELECT')return;
+  find(e.target.closest('.f').dataset.id).f[k]=e.target.value;save();renderForm();renderOut();
+});
+fe.addEventListener('change',e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const t=e.target;if(t.tagName!=='SELECT'&&t.type!=='checkbox')return;
+  snap();const {f}=find(t.closest('.f').dataset.id);
+  if(t.type==='checkbox')f.required=t.checked;else f[k]=t.value;
+  save();renderEditor();
+});
+fe.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const {f,l}=find(b.closest('.f').dataset.id),i=l.indexOf(f),a=b.dataset.a;
+  if(a==='open'){f.open=!f.open;save();renderEditor();return}
+  snap();
+  if(a==='del')l.splice(i,1);
+  if(a==='up'&&i>0)[l[i-1],l[i]]=[l[i],l[i-1]];
+  if(a==='down'&&i<l.length-1)[l[i+1],l[i]]=[l[i],l[i+1]];
+  if(a==='addc')f.children.push(nf());
+  save();renderEditor();
+  if(a==='addc'){const ins=b.parentElement.querySelectorAll(':scope>.f>.row>.nm');ins[ins.length-1]?.focus()}
+  else document.querySelector(`.f[data-id="${f.id}"] [data-a="${a}"]`)?.focus();
+});
+$('#addF').onclick=()=>{snap();S.fields.push(nf());save();renderEditor();const ins=document.querySelectorAll('#fields>.f>.row>.nm');ins[ins.length-1]?.focus()};
+$('#meta').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')snap()});
+$('#meta').addEventListener('input',e=>{
+  const k=e.target.dataset.m;if(!k)return;const M=S.meta,old=M[k],v=e.target.value;
+  if(k==='kind'){if(!M.plural||M.plural===old.toLowerCase()+'s')M.plural=v.toLowerCase()+'s';
+    const ck=old.replace(/^X/,'');if(!M.claimKind||M.claimKind===ck){M.claimKind=v.replace(/^X/,'');M.claimPlural=M.claimKind.toLowerCase()+'s'}}
+  if(k==='mode')snap();
+  M[k]=v;save();renderMeta();renderForm();renderOut();
+});
+
+/* ---------- bulk ---------- */
+$('#bulkT').onclick=()=>{const b=$('#bulk');b.hidden=!b.hidden;$('#bulkT').setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('#bulkIn').focus()};
+$('#bulkGo').onclick=()=>{
+  const re=/^([A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*)*)\s*:\s*(string|integer|number|boolean|object|array)(\[\])?(!)?\s*(?:=\s*(.+))?$/;
+  const lines=$('#bulkIn').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  snap();let added=0;const bad=[];
+  for(const line of lines){
+    const m=line.match(re);if(!m){bad.push(line);continue}
+    const parts=m[1].split('.'),name=parts.pop();let list=S.fields;
+    for(const p of parts){let o=list.find(x=>x.name===p);if(!o){o=nf({name:p,type:'object'});list.push(o)}else if(!hasKids(o)){o.type='object'}list=o.children}
+    if(list.some(x=>x.name===name)){bad.push(line+' (ya existe)');continue}
+    const f=nf({name,type:m[3]?'array':m[2],required:!!m[4]});
+    if(m[3])f.itemType=m[2]==='array'?'string':m[2];
+    if(m[5])f.enumv=m[5].split('|').map(s=>s.trim()).filter(Boolean).join(', ');
+    list.push(f);added++;
+  }
+  save();renderEditor();
+  $('#bulkMsg').innerHTML=`<span style="color:var(--ok)">Se agregaron ${added} campo${added===1?'':'s'}.</span>`+(bad.length?`<br><span style="color:var(--err)">No se entendieron: ${bad.map(b=>`<code>${esc(b)}</code>`).join(', ')}</span>`:'');
+};
+
+/* ---------- form preview ---------- */
+const getV=p=>p.reduce((o,k)=>o==null?undefined:o[k],S.values);
+const setV=(p,val)=>{let o=S.values;for(let i=0;i<p.length-1;i++){const k=p[i];if(o[k]==null||typeof o[k]!=='object')o[k]=typeof p[i+1]==='number'?[]:{};o=o[k]}o[p[p.length-1]]=val};
+function formHTML(list,path){
+  return list.filter(f=>f.name).map(f=>{
+    const p=[...path,f.name],ps=esc(JSON.stringify(p)),v=getV(p),id='v_'+p.join('_').replace(/[^\w]/g,'_');
+    const lab=`<span class="fl">${esc(f.name)}${f.required?'<b class="req" title="obligatorio">*</b>':''}</span>${f.description?`<span class="hint">${esc(f.description)}</span>`:''}`;
+    const err=`<span class="err" data-err="${ps}"></span>`;
+    if(f.type==='object')return `<fieldset><legend>${lab}</legend>${f.children.some(c=>c.name)?formHTML(f.children,p):'<span class="hint">Objeto libre: acepta cualquier clave (x-kubernetes-preserve-unknown-fields).</span>'}${err}</fieldset>`;
+    if(f.type==='array'&&f.itemType==='object'){
+      const arr=Array.isArray(v)?v:[];
+      return `<fieldset><legend>${lab}</legend>${arr.map((it,i)=>`<div class="item"><div class="ih">Elemento ${i+1}<button type="button" data-rm="${ps}" data-i="${i}">Quitar</button></div>${formHTML(f.children,[...p,i])}</div>`).join('')}<button type="button" class="add" data-push="${ps}">+ Agregar elemento</button>${err}</fieldset>`;
+    }
+    let ctl;
+    const dflt=f.def!==''?` (default: ${esc(f.def)})`:'';
+    if(f.type==='boolean')ctl=`<select id="${id}" data-p="${ps}"><option value="">Sin valor${dflt}</option><option value="true" ${v===true?'selected':''}>true</option><option value="false" ${v===false?'selected':''}>false</option></select>`;
+    else if(f.type!=='array'&&f.enumv.trim())ctl=`<select id="${id}" data-p="${ps}"><option value="">Sin valor${dflt}</option>${enumList(f).map(o=>`<option ${String(o)===String(v??'')?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    else{
+      const num=f.type==='integer'||f.type==='number';
+      const ph=f.type==='array'?`valores de tipo ${f.itemType} separados por comas`:f.def!==''?'default: '+f.def:f.type;
+      ctl=`<input id="${id}" data-p="${ps}" ${num?'inputmode="decimal"':''} value="${esc(v??'')}" placeholder="${esc(ph)}" spellcheck="false">`;
+    }
+    return `<div class="fi"><label for="${id}">${lab}</label>${ctl}${err}</div>`;
+  }).join('');
+}
+function renderForm(){
+  const ns=S.meta.mode!=='v2c';
+  $('#cm').innerHTML=`<label>metadata.name<input id="cm_name" data-c="name" value="${esc(S.cm.name)}" spellcheck="false"></label>${ns?`<label>metadata.namespace<input id="cm_ns" data-c="namespace" value="${esc(S.cm.namespace)}" spellcheck="false"></label>`:''}`;
+  $('#ff').innerHTML=formHTML(S.fields,[])||'<p class="hint">Agrega campos para ver el formulario.</p>';
+}
+const form=$('#form');
+form.addEventListener('submit',e=>e.preventDefault());
+const onForm=e=>{
+  const t=e.target;
+  if(t.dataset.c){S.cm[t.dataset.c]=t.value;save();renderOut();return}
+  if(!t.dataset.p)return;
+  const p=JSON.parse(t.dataset.p),f=fieldAt(p);
+  let v=t.value;
+  if(f&&f.type==='boolean')v=v===''?undefined:v==='true';
+  setV(p,v);save();renderOut();
+};
+form.addEventListener('input',onForm);
+form.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onForm(e)});
+form.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-push],button[data-rm]');if(!b)return;
+  const p=JSON.parse(b.dataset.push||b.dataset.rm);let arr=getV(p);if(!Array.isArray(arr)){arr=[];setV(p,arr)}
+  if(b.dataset.push)arr.push({});else arr.splice(+b.dataset.i,1);
+  save();renderForm();renderOut();
+});
+function fieldAt(p){let list=S.fields,f;for(const k of p){if(typeof k==='number')continue;f=list.find(x=>x.name===k);if(!f)return null;list=f.children}return f}
+
+/* ---------- validation + build ---------- */
+function build(list,vals,path,errs){
+  const out={};
+  for(const f of list){if(!f.name)continue;
+    const p=[...path,f.name],key=JSON.stringify(p);
+    const r=conv(f,vals?vals[f.name]:undefined,p,errs);
+    if(r===undefined){if(f.required&&f.def==='')errs[key]=errs[key]||'Campo obligatorio'}
+    else out[f.name]=r;
+  }
+  return out;
+}
+function conv(f,raw,p,errs){
+  const key=JSON.stringify(p),e=m=>{errs[key]=m};
+  if(f.type==='object'){
+    if(!f.children.some(c=>c.name))return undefined;
+    const sub={},o=build(f.children,raw||{},p,sub);
+    if(!Object.keys(o).length&&!f.required)return undefined;
+    Object.assign(errs,sub);return Object.keys(o).length?o:undefined;
+  }
+  let arr;
+  if(f.type==='array'){
+    if(f.itemType==='object')arr=(Array.isArray(raw)?raw:[]).map((it,i)=>build(f.children,it||{},[...p,i],errs));
+    else{
+      if(raw==null||String(raw).trim()==='')return undefined;
+      arr=String(raw).split(',').map(s=>s.trim()).filter(Boolean).map(s=>prim(f.itemType,s));
+      if(arr.includes(BAD)){e(`Hay valores que no son ${f.itemType}`);arr=arr.filter(x=>x!==BAD)}
+    }
+    if(!arr.length)return undefined;
+    if(f.min!==''&&arr.length<+f.min)e(`Necesita al menos ${f.min} elementos (tiene ${arr.length})`);
+    if(f.max!==''&&arr.length>+f.max)e(`Admite como máximo ${f.max} elementos`);
+    return arr;
+  }
+  if(f.type==='boolean')return typeof raw==='boolean'?raw:undefined;
+  if(raw==null||String(raw).trim()==='')return undefined;
+  const v=prim(f.type,raw);
+  if(v===BAD){e(f.type==='integer'?'Debe ser un número entero':'Debe ser un número');return undefined}
+  if(f.enumv.trim()&&!enumList(f).includes(v))e('Valor no permitido. Opciones: '+enumList(f).join(', '));
+  if(f.type==='string'){
+    if(f.min!==''&&v.length<+f.min)e(`Mínimo ${f.min} caracteres`);
+    if(f.max!==''&&v.length>+f.max)e(`Máximo ${f.max} caracteres`);
+    if(f.pattern){try{if(!new RegExp(f.pattern).test(v))e('No cumple el patrón '+f.pattern)}catch(x){}}
+  }else{
+    if(f.min!==''&&v<+f.min)e(`Debe ser mayor o igual a ${f.min}`);
+    if(f.max!==''&&v>+f.max)e(`Debe ser menor o igual a ${f.max}`);
+  }
+  return v;
+}
+function lint(){
+  const w=[],M=S.meta;
+  if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(M.group))w.push('El grupo debe ser un dominio en minúsculas, por ejemplo databases.example.org');
+  if(!/^[A-Z][A-Za-z0-9]*$/.test(M.kind))w.push('El kind va en PascalCase, por ejemplo XDatabase');
+  if(!M.plural||M.plural!==M.plural.toLowerCase())w.push('El plural va en minúsculas, por ejemplo xdatabases');
+  if(M.mode==='v1'&&!(/^[A-Z][A-Za-z0-9]*$/.test(M.claimKind)&&M.claimPlural))w.push('Con claims (v1) hacen falta el kind y el plural del claim');
+  if(!/^v\d+((alpha|beta)\d+)?$/.test(M.version))w.push('La versión debe tener la forma v1, v1alpha1 o v1beta1');
+  const chk=(list,where)=>{const seen=new Set();
+    for(const f of list){const at=where+(f.name||'(sin nombre)');
+      if(!f.name)w.push(`Hay un campo sin nombre en ${where.slice(0,-1)}`);
+      else if(seen.has(f.name))w.push(`Nombre repetido: ${at}`);
+      else{seen.add(f.name);if(!/^[a-zA-Z][a-zA-Z0-9]*$/.test(f.name))w.push(`${at}: usa camelCase, sin espacios ni guiones`)}
+      const nn=x=>x!==''&&!isFinite(+x);
+      if(nn(f.min)||nn(f.max))w.push(`${at}: mínimo y máximo deben ser números`);
+      else if(f.min!==''&&f.max!==''&&+f.min>+f.max)w.push(`${at}: el mínimo es mayor que el máximo`);
+      if(f.type==='string'&&f.pattern){try{new RegExp(f.pattern)}catch(x){w.push(`${at}: el patrón no es una regex válida`)}}
+      if(f.def!==''&&!hasKids(f)&&f.type!=='array'){const v=prim(f.type,f.def);if(v===BAD)w.push(`${at}: el default no es de tipo ${f.type}`);else if(f.enumv.trim()&&!enumList(f).includes(v))w.push(`${at}: el default no está entre los valores permitidos`)}
+      if(f.enumv.trim()&&f.type!=='string'&&enumList(f).some(v=>typeof v==='string'))w.push(`${at}: hay valores del enum que no son ${f.type}`);
+      if(f.required&&f.def!==''&&!hasKids(f))w.push(`${at}: es obligatorio y tiene default, así que nunca va a faltar`);
+      if(f.type==='object'&&!f.children.some(c=>c.name))w.push(`${at}: objeto sin campos; aceptará cualquier cosa`);
+      if(hasKids(f))chk(f.children,at+(f.type==='array'?'[].':'.'));
+    }};
+  chk(S.fields,'spec.');
+  return w;
+}
+function sch(f){
+  const s={type:f.type};
+  if(f.description)s.description=f.description;
+  if(f.type==='object'){Object.assign(s,objSch(f.children));return s}
+  if(f.type==='array'){
+    s.items=f.itemType==='object'?{type:'object',...objSch(f.children)}:{type:f.itemType};
+    if(f.min!=='')s.minItems=+f.min;if(f.max!=='')s.maxItems=+f.max;return s;
+  }
+  if(f.def!==''){const v=prim(f.type,f.def);s.default=v===BAD?f.def:v}
+  if(f.type!=='boolean'&&f.enumv.trim())s.enum=enumList(f);
+  if(f.type==='string'){if(f.min!=='')s.minLength=+f.min;if(f.max!=='')s.maxLength=+f.max;if(f.pattern)s.pattern=f.pattern}
+  else if(f.type!=='boolean'){if(f.min!=='')s.minimum=+f.min;if(f.max!=='')s.maximum=+f.max}
+  return s;
+}
+function objSch(list){
+  const named=list.filter(f=>f.name);if(!named.length)return {'x-kubernetes-preserve-unknown-fields':true};
+  const properties={},req=[];for(const f of named){properties[f.name]=sch(f);if(f.required)req.push(f.name)}
+  const o={properties};if(req.length)o.required=req;return o;
+}
+function xrd(){
+  const M=S.meta,v1=M.mode==='v1',spec={};
+  if(!v1)spec.scope=M.mode==='v2c'?'Cluster':'Namespaced';
+  spec.group=M.group;spec.names={kind:M.kind,plural:M.plural};
+  if(v1)spec.claimNames={kind:M.claimKind,plural:M.claimPlural};
+  spec.versions=[{name:M.version,served:true,referenceable:true,schema:{openAPIV3Schema:{type:'object',properties:{spec:{type:'object',...objSch(S.fields)}}}}}];
+  return {apiVersion:'apiextensions.crossplane.io/'+(v1?'v1':'v2'),kind:'CompositeResourceDefinition',metadata:{name:`${M.plural}.${M.group}`},spec};
+}
+const dump=o=>jsyaml.dump(o,{noRefs:true,lineWidth:-1});
+const hl=t=>t.split('\n').map(l=>{const m=l.match(/^(\s*(?:- )?)([^:\s'"][^:]*?)(:)(\s|$)(.*)$/);return m?`${esc(m[1])}<span class="k">${esc(m[2])}</span>:${esc(m[4]+m[5])}`:esc(l)}).join('\n');
+let cnt;
+function renderOut(){
+  const M=S.meta,v1=M.mode==='v1',errs={};
+  const spec=build(S.fields,S.values,[],errs);
+  document.querySelectorAll('#form [data-err]').forEach(el=>{const m=errs[el.dataset.err]||'';el.textContent=m;const c=el.parentElement.querySelector(':scope>input,:scope>select');if(c)c.setAttribute('aria-invalid',!!m)});
+  const ne=Object.keys(errs).length;
+  const st=$('#status');st.className='status'+(ne?' bad':'');
+  st.textContent=ne?`Kubernetes rechazaría este recurso: ${ne} error${ne===1?'':'es'}.`:'El recurso es válido según el XRD.';
+  const meta={name:S.cm.name||'ejemplo'};if(M.mode!=='v2c')meta.namespace=S.cm.namespace||'default';
+  const claim={apiVersion:`${M.group}/${M.version}`,kind:v1?M.claimKind:M.kind,metadata:meta,spec};
+  $('#claimPre').innerHTML=hl(dump(claim));
+  $('#claimHint').textContent=(v1?'Claim':'Recurso compuesto (XR)')+' con los valores del formulario'+(ne?`. Tiene ${ne} error${ne===1?'':'es'}.`:'.');
+  $('#xrdPre').innerHTML=hl(dump(xrd()));
+  $('#xrdFile').textContent=`${M.plural}.${M.group}`;
+  $('#xname').textContent=`${M.plural}.${M.group}`;
+  const w=lint();
+  $('#lint').innerHTML=w.length?w.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="okk">El XRD no tiene avisos.</li>';
+  let nF=0,nR=0;walk(S.fields,f=>{if(f.name){nF++;if(f.required)nR++}});
+  $('#nF').textContent=nF;$('#nR').textContent=nR;$('#nE').textContent=ne;$('#nW').textContent=w.length;
+  $('#nEw').className=ne?'bad':'';
+}
+
+/* ---------- import ---------- */
+const KNOWN=new Set(['type','description','default','enum','properties','required','items','minimum','maximum','minLength','maxLength','pattern','minItems','maxItems','x-kubernetes-preserve-unknown-fields']);
+function fromObj(o,path,lost){const req=o.required||[];return Object.entries(o.properties||{}).map(([n,s])=>fromSch(n,s||{},req.includes(n),path+n,lost))}
+function fromSch(name,s,required,path,lost){
+  for(const k of Object.keys(s))if(!KNOWN.has(k))lost.push(`${path}: ${k}`);
+  const t=s.type||(s.properties?'object':'string'),str=x=>x==null?'':String(x);
+  const f=nf({name,type:t,required,description:s.description||''});
+  if(t==='array'){const it=s.items||{};f.itemType=ITYPES.includes(it.type)?it.type:'string';if(f.itemType==='object')f.children=fromObj(it,path+'[].',lost);f.min=str(s.minItems);f.max=str(s.maxItems)}
+  else if(t==='object')f.children=fromObj(s,path+'.',lost);
+  else{if(s.default!==undefined)f.def=str(s.default);if(Array.isArray(s.enum))f.enumv=s.enum.join(', ');
+    if(t==='string'){f.min=str(s.minLength);f.max=str(s.maxLength);f.pattern=s.pattern||''}else{f.min=str(s.minimum);f.max=str(s.maximum)}}
+  return f;
+}
+$('#impGo').onclick=()=>{
+  const msg=$('#impMsg');
+  try{
+    if(!window.jsyaml)throw Error('No se pudo cargar el lector de YAML. Revisa tu conexión y recarga.');
+    const docs=jsyaml.loadAll($('#impIn').value).filter(Boolean);
+    const d=docs.find(x=>x&&x.kind==='CompositeResourceDefinition');
+    if(!d)throw Error('No encontré ningún documento con kind: CompositeResourceDefinition.');
+    const sp=d.spec||{},vers=sp.versions||[],ver=vers.find(v=>v.referenceable)||vers[0];
+    const ss=ver&&ver.schema&&ver.schema.openAPIV3Schema&&ver.schema.openAPIV3Schema.properties&&ver.schema.openAPIV3Schema.properties.spec;
+    if(!ss)throw Error('El XRD no tiene schema.openAPIV3Schema.properties.spec.');
+    const v1=/\/v1$/.test(String(d.apiVersion)),lost=[];
+    snap();
+    S.meta={mode:v1?'v1':sp.scope==='Cluster'?'v2c':'v2n',group:sp.group||'',kind:(sp.names||{}).kind||'',plural:(sp.names||{}).plural||'',version:ver.name||'v1alpha1',claimKind:(sp.claimNames||{}).kind||'',claimPlural:(sp.claimNames||{}).plural||''};
+    S.fields=fromObj(ss,'spec.',lost);S.values={};
+    save();renderMeta();renderEditor();
+    let n=0;walk(S.fields,()=>n++);
+    msg.innerHTML=`<span style="color:var(--ok)">Se cargaron ${n} campos de ${esc(S.meta.kind)}${vers.length>1?` (versión ${esc(ver.name)} de ${vers.length})`:''}.</span>`+(lost.length?`<br><span style="color:var(--err)">No se conservaron: ${lost.map(x=>`<code>${esc(x)}</code>`).join(', ')}</span>`:'');
+  }catch(err){msg.innerHTML=`<span style="color:var(--err)">${esc(err.message)}</span>`}
+};
+
+/* ---------- tabs, copy, undo ---------- */
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;
+  document.querySelectorAll('.tabs [data-t]').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);$('#p_'+x.dataset.t).hidden=!on});
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const pre=$('#'+b.dataset.copy);
+  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copiado'}
+  catch(x){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Seleccionado, usa Cmd+C'}
+  setTimeout(()=>b.textContent='Copiar YAML',1800);
+});
+$('#undo').onclick=()=>{const h=hist.pop();if(!h)return;S=JSON.parse(h);uid=Math.max(uid,maxId(S.fields)+1);save();renderMeta();renderEditor();$('#undo').disabled=!hist.length};
+$('#ex').onclick=()=>{snap();S=sample();uid=maxId(S.fields)+1;save();renderMeta();renderEditor()};
+$('#clr').onclick=()=>{snap();S.fields=[];S.values={};save();renderEditor()};
+
+renderMeta();renderEditor();
+}
+</script>
+</body>
+</html>
