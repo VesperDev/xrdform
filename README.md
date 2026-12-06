@@ -22,7 +22,7 @@ Está en **español e inglés**: usa el idioma de tu navegador y puedes cambiarl
 
 ## Privacidad
 
-Todo corre en el navegador. Lo que escribes se guarda solo en el `localStorage` de tu navegador; no se envía a ningún servidor.
+Todo corre en el navegador. Lo que escribes se guarda solo en el `localStorage` de tu navegador; no se envía a ningún servidor. Los detalles están en el aviso de privacidad del sitio ([xrdform.dev/#privacidad](https://xrdform.dev/#privacidad)).
 
 ## Desarrollo
 

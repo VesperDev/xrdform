@@ -16,6 +16,7 @@ Funciona en los dos sentidos:
 - **Un solo archivo estático:** todo (HTML, CSS y JS) vive en `index.html`. No hay build, bundler, framework ni `package.json`. No los agregues sin preguntar.
 - **Dependencias externas solo por CDN**, con versión fija: `js-yaml` 4.1.0 desde cdnjs (global `jsyaml`) y Google Fonts (Space Grotesk, Inter, JetBrains Mono).
 - **Sin backend:** el estado se guarda solo en `localStorage` (clave `xrd-designer-v1`). Nunca envíes datos del usuario a ningún servidor; es una promesa del README.
+- **Aviso de privacidad** (`privBody` en `I18N`, se abre con el enlace del pie o con `#privacidad` / `#privacy`): si agregas un servicio de terceros, una clave de `localStorage`, analítica o anuncios, actualiza el aviso en los dos idiomas y su fecha.
 - **Interfaz en español e inglés.** Todo texto visible vive en el diccionario `I18N` (`es` y `en`, con las mismas claves) y se usa con `t('clave', ...args)`; en el HTML estático, con `data-i18n` (texto), `data-i18n-html` (HTML) o `data-i18n-aria` (`aria-label`). Nunca escribas un texto directamente en el código. El idioma se detecta con `navigator.languages` (si no es `es` ni `en`, usa inglés) y la elección del usuario se guarda en `localStorage` con la clave `xrd-lang`. Los términos de Kubernetes y Crossplane se quedan en inglés en los dos idiomas: `spec`, `enum`, `kind`, `claim`, etc.
 - **La página empieza vacía:** sin valores en Definición, sin campos en el spec y con la carga masiva vacía. Los ejemplos van como `placeholder` y nunca como valor; solo "Cargar ejemplo" llena datos.
 - **Soporte de versiones:** Crossplane v2 (`apiextensions.crossplane.io/v2`, `scope: Namespaced` o `Cluster`, sin claims) y v1 (con `claimNames`). La opción por defecto es v2 `Namespaced`.
@@ -39,6 +40,7 @@ El script está dentro de un bloque `{ ... }` al final del `<body>`. Secciones p
 | Avisos del XRD | `lint()` revisa el grupo, el kind, nombres repetidos, regex inválidas, mínimo mayor que máximo, etc. |
 | Generar XRD | `sch()`, `objSch()`, `xrd()`. Un objeto sin hijos se marca con `x-kubernetes-preserve-unknown-fields: true`. |
 | Importar XRD | `fromObj()`, `fromSch()`, `#impGo`. Las palabras clave fuera de `KNOWN` se avisan y no se conservan. Al importar, `toBulk()` escribe los campos en `#bulkIn` con la sintaxis de carga masiva y abre ese panel. |
+| Aviso de privacidad | `<dialog id="priv">`, `openPriv()`, enlace `#privT` en el pie |
 | Salida | `renderOut()` actualiza los YAML, errores, avisos y contadores del encabezado. |
 
 Si agregas una regla nueva de OpenAPI (por ejemplo `format` o `x-kubernetes-validations`), actualiza en conjunto: el modelo `nf()`, el editor (`fieldHTML`), `sch()`, `fromSch()` + `KNOWN`, `conv()` si se puede validar en el navegador, y `lint()`.

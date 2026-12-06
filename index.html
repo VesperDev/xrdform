@@ -100,6 +100,17 @@ legend{padding:0 6px;display:grid}
 .status.bad{border-left-color:var(--err)}
 #impMsg{font-size:14px;margin-top:10px}
 .small{font-size:13px;color:var(--mut);margin:14px 0 0}
+.foot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;border-top:1px solid var(--line);font-size:14px;color:var(--mut);max-width:1400px;margin:0 auto}
+.foot a,.linkb{color:var(--co)}
+.linkb{background:none;border:0;padding:0;min-height:40px;font:inherit;text-decoration:underline;cursor:pointer}
+dialog{width:min(680px,calc(100% - 24px));max-height:calc(100svh - 24px);padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(5,8,20,.55)}
+.dlg{padding:20px clamp(16px,4vw,28px);display:grid;gap:4px}
+.dlg h2{font-size:24px}
+.dlg h3{font:600 17px "Space Grotesk",Inter,sans-serif;margin:14px 0 0}
+.dlg p,.dlg ul{margin:4px 0}
+.dlg a{color:var(--co);overflow-wrap:anywhere}
+.dlg form{display:flex;justify-content:flex-end;margin-top:12px}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.out{position:static;max-height:none}.strip{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.meta,.det{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.acts{margin-left:0}}
 </style>
@@ -184,6 +195,14 @@ legend{padding:0 6px;display:grid}
     </div>
   </section>
 </main>
+<footer class="band foot">
+  <button type="button" class="linkb" id="privT" data-i18n="privLink">Aviso de privacidad</button>
+</footer>
+<dialog id="priv" aria-labelledby="privH">
+  <div class="dlg"><div id="privBody" data-i18n-html="privBody"></div>
+    <form method="dialog"><button class="pri" data-i18n="privClose">Cerrar</button></form>
+  </div>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 <script>
 {
@@ -236,7 +255,22 @@ es:{
   exName:'ejemplo',claimHint:(v1,n)=>(v1?'Claim':'Recurso compuesto (XR)')+' con los valores del formulario'+(n?`. Tiene ${n} ${pl(n,'error','errores')}.`:'.'),
   iNoYaml:'No se pudo cargar el lector de YAML. Revisa tu conexión y recarga.',iNoXrd:'No encontré ningún documento con kind: CompositeResourceDefinition.',
   iNoSpec:'El XRD no tiene schema.openAPIV3Schema.properties.spec.',
-  iLoaded:(n,k,v,c)=>`Se cargaron ${n} campos de ${k}${c>1?` (versión ${v} de ${c})`:''}.`,iLost:'No se conservaron:'
+  iLoaded:(n,k,v,c)=>`Se cargaron ${n} campos de ${k}${c>1?` (versión ${v} de ${c})`:''}.`,iLost:'No se conservaron:',
+  privLink:'Aviso de privacidad',privClose:'Cerrar',
+  privBody:`<h2 id="privH">Aviso de privacidad</h2>
+<p class="hint">Última actualización: 6 de diciembre de 2026</p>
+<h3>Qué datos recopilamos</h3>
+<p>Ninguno. xrdform no tiene cuentas, no envía lo que escribes a ningún servidor, no usa cookies, ni analítica, ni anuncios.</p>
+<h3>Qué se guarda en tu navegador</h3>
+<p>Para que no pierdas tu trabajo al recargar, la página guarda en el <code>localStorage</code> de tu navegador:</p>
+<ul><li><code>xrd-designer-v1</code>: la definición, los campos del spec y los valores del formulario.</li><li><code>xrd-lang</code>: el idioma que elegiste.</li></ul>
+<p>Esa información no sale de tu navegador. Puedes borrarla con el botón <b>Vaciar</b> o borrando los datos del sitio en la configuración del navegador.</p>
+<h3>Servicios de terceros</h3>
+<p>Al abrir la página, tu navegador se conecta a estos servicios, que reciben datos técnicos como tu dirección IP y tu navegador, igual que con cualquier sitio web:</p>
+<ul><li><b>GitHub Pages</b>, que aloja el sitio (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">aviso de GitHub</a>).</li><li><b>Google Fonts</b>, para las tipografías (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">aviso de Google</a>).</li><li><b>cdnjs</b> de Cloudflare, para la librería js-yaml (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">aviso de Cloudflare</a>).</li></ul>
+<p>Ninguno de ellos recibe el contenido de tus XRD ni de tus formularios.</p>
+<h3>Cambios a este aviso</h3>
+<p>Próximamente el sitio mostrará anuncios de Google AdSense. Antes de activarlos actualizaremos este aviso para explicar qué datos usa Google, qué cookies instala y cómo puedes desactivar los anuncios personalizados.</p>`
 },
 en:{
   title:'XRD Designer',
@@ -279,7 +313,22 @@ en:{
   exName:'example',claimHint:(v1,n)=>(v1?'Claim':'Composite resource (XR)')+' with the form values'+(n?`. It has ${n} ${pl(n,'error','errors')}.`:'.'),
   iNoYaml:'Could not load the YAML parser. Check your connection and reload.',iNoXrd:'No document with kind: CompositeResourceDefinition was found.',
   iNoSpec:'The XRD has no schema.openAPIV3Schema.properties.spec.',
-  iLoaded:(n,k,v,c)=>`Loaded ${n} fields from ${k}${c>1?` (version ${v} of ${c})`:''}.`,iLost:'Not kept:'
+  iLoaded:(n,k,v,c)=>`Loaded ${n} fields from ${k}${c>1?` (version ${v} of ${c})`:''}.`,iLost:'Not kept:',
+  privLink:'Privacy notice',privClose:'Close',
+  privBody:`<h2 id="privH">Privacy notice</h2>
+<p class="hint">Last updated: December 6, 2026</p>
+<h3>What data we collect</h3>
+<p>None. xrdform has no accounts, does not send what you type to any server, and uses no cookies, analytics or ads.</p>
+<h3>What is stored in your browser</h3>
+<p>So you don't lose your work when you reload, the page stores in your browser's <code>localStorage</code>:</p>
+<ul><li><code>xrd-designer-v1</code>: the definition, the spec fields and the form values.</li><li><code>xrd-lang</code>: the language you chose.</li></ul>
+<p>This information never leaves your browser. You can delete it with the <b>Clear</b> button or by clearing the site data in your browser settings.</p>
+<h3>Third-party services</h3>
+<p>When you open the page, your browser connects to these services, which receive technical data such as your IP address and browser, as with any website:</p>
+<ul><li><b>GitHub Pages</b>, which hosts the site (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub's statement</a>).</li><li><b>Google Fonts</b>, for the typefaces (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's policy</a>).</li><li><b>cdnjs</b> by Cloudflare, for the js-yaml library (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's policy</a>).</li></ul>
+<p>None of them receive the content of your XRDs or forms.</p>
+<h3>Changes to this notice</h3>
+<p>The site will soon show Google AdSense ads. Before turning them on, we will update this notice to explain what data Google uses, which cookies it sets and how you can turn off personalized ads.</p>`
 }};
 const detectLang=()=>{
   try{const s=localStorage.getItem(LANG_KEY);if(I18N[s])return s}catch(e){}
@@ -663,7 +712,16 @@ document.querySelector('.lang').addEventListener('click',e=>{
   applyLang();renderMeta();renderEditor();
 });
 
+/* ---------- aviso de privacidad ---------- */
+const priv=$('#priv'),PRIV_HASH=['#privacidad','#privacy'];
+const openPriv=()=>{if(!priv.open)priv.showModal()};
+$('#privT').onclick=()=>{history.replaceState(null,'',lang==='es'?'#privacidad':'#privacy');openPriv()};
+priv.addEventListener('close',()=>{if(PRIV_HASH.includes(location.hash))history.replaceState(null,'',location.pathname+location.search)});
+priv.addEventListener('click',e=>{if(e.target===priv)priv.close()});
+window.addEventListener('hashchange',()=>{if(PRIV_HASH.includes(location.hash))openPriv()});
+
 applyLang();renderMeta();renderEditor();
+if(PRIV_HASH.includes(location.hash))openPriv();
 }
 </script>
 </body>
