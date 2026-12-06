@@ -11,7 +11,7 @@ Sale del `page-audit` del 6 de diciembre de 2026 (32/70). Marca cada tarea con `
 - [x] Nuevo `<title>`, meta description y H1 en cada idioma
 - [x] `<link rel="canonical">` y `hreflang` (`en`, `es`, `x-default`)
 - [x] Favicon SVG y `theme-color`
-- [x] Open Graph y Twitter Card (sin imagen; al tener `og.png` se agregan `og:image` y `twitter:card` = `summary_large_image`)
+- [x] Open Graph y Twitter Card con imagen (`summary_large_image`)
 - [x] JSON-LD `WebApplication`
 - [x] `robots.txt` (con la línea `Sitemap:`) y `sitemap.xml`
 - [x] Pie de página: enlace al repo de GitHub, a la documentación de Crossplane y fecha de actualización
@@ -19,10 +19,11 @@ Sale del `page-audit` del 6 de diciembre de 2026 (32/70). Marca cada tarea con `
 
 ## Fase 2 · Dar de alta (Edgar)
 
-- [ ] Google Search Console: agregar la propiedad de **dominio** `xrdform.dev` y poner el registro TXT en el DNS de Hostinger
-- [ ] Search Console: enviar `https://xrdform.dev/sitemap.xml` y solicitar la indexación de `/` y `/es/`
+- [x] Google Search Console: agregar la propiedad de **dominio** `xrdform.dev` y poner el registro TXT en el DNS de Hostinger
+- [x] Search Console: enviar `https://xrdform.dev/sitemap.xml` (6 dic 2026: Correcto, 2 URLs descubiertas)
+- [ ] Search Console: solicitar la indexación de `/` y `/es/` con "Inspeccionar URL"
 - [ ] Bing Webmaster Tools: importar el sitio desde Search Console
-- [ ] Imagen para redes de 1200×630 px en PNG (`og.png`)
+- [x] Imagen para redes de 1200×630 px: `og.png` (EN) y `og-es.png` (ES)
 - [ ] Decidir la autoría: nombre y enlace (GitHub, LinkedIn)
 
 ## Fase 3 · Contenido (en ES y EN)

@@ -18,6 +18,7 @@ Funciona en los dos sentidos:
   - `es/index.html`: la página en **español** (`https://xrdform.dev/es/`). Tiene el mismo HTML que `index.html`, con los textos en español.
   - `app.css` y `app.js`: el CSS y el JS compartidos, cargados con rutas absolutas (`/app.css`, `/app.js`).
   - `favicon.svg`, `robots.txt` y `sitemap.xml`.
+  - `og.png` (EN) y `og-es.png` (ES): imágenes para redes de 1200×630 px. Si cambia el título o la propuesta del sitio, hay que rehacerlas.
 - **Los dos HTML van siempre juntos:** si cambias el HTML de uno, haz el mismo cambio en el otro. El `<head>` de cada uno tiene su `<title>`, meta description, `canonical`, `hreflang`, Open Graph y JSON-LD en su idioma. Al cambiar el contenido, actualiza `lastmod` en `sitemap.xml` y el texto `updated` de `I18N`.
 - **Dependencias externas solo por CDN**, con versión fija: `js-yaml` 4.1.0 desde cdnjs (global `jsyaml`) y Google Fonts (Space Grotesk, Inter, JetBrains Mono).
 - **Sin backend:** el estado se guarda solo en `localStorage` (clave `xrd-designer-v1`). Nunca envíes datos del usuario a ningún servidor; es una promesa del README.
