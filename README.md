@@ -18,6 +18,8 @@ Diseñador visual de **Composite Resource Definitions (XRD)** de Crossplane.
 
 Soporta Crossplane v2 (`Namespaced` y `Cluster`) y v1 (con claims).
 
+Está en **español e inglés**: usa el idioma de tu navegador y puedes cambiarlo con el botón ES / EN.
+
 ## Privacidad
 
 Todo corre en el navegador. Lo que escribes se guarda solo en el `localStorage` de tu navegador; no se envía a ningún servidor.
